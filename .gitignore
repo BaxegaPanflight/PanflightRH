@@ -1,0 +1,19 @@
+# Dependências e builds
+node_modules/
+dist/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Ferramentas locais
+.claude/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

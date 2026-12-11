@@ -67,6 +67,8 @@ export default function EmployeeForm() {
       return setErr(error.message.includes('employees_cpf_key') ? 'Já existe colaborador com este CPF'
         : error.message.includes('registration_number') ? 'Matrícula já usada por outro colaborador' : error.message)
     }
+    // Admissão: atribui os cursos de integração
+    if (!id) await supabase.rpc('assign_onboarding_trainings', { _employee_id: data.id })
     nav(`/employees/${data.id}`)
   }
 

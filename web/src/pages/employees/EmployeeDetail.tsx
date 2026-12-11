@@ -6,12 +6,14 @@ import { useAuth } from '../../lib/auth'
 import {
   loadRefs, teamLabel, tenure, fmtCpf, fmtDate, fmtMoney, StatusBadge, EVENT_LABELS, type Refs,
 } from '../../lib/employees'
+import { TStatusBadge, Progress } from '../../lib/trainings'
 
 type Emp = Record<string, any>
 type Hist = { id: string; event_type: string; from_value: Record<string, unknown> | null; to_value: Record<string, unknown> | null; effective_date: string; notes: string | null }
 type Doc = { id: string; doc_type: string; file_path: string; created_at: string }
 type Training = { id: string; course_name: string; completed_at: string | null; score: number | null; workload_hours: number | null }
-type Delivery = { id: string; quantity: number; delivered_at: string; expires_at: string; status: string; epi_items: { name: string; ca_number: string | null } | null }
+type Asg = { id: string; status: string; progress_pct: number; due_date: string | null; completed_at: string | null; courses: { title: string } | null }
+type Delivery ={ id: string; quantity: number; delivered_at: string; expires_at: string; status: string; epi_items: { name: string; ca_number: string | null } | null }
 
 const TABS = ['Dados', 'Histórico', 'Documentos', 'Treinamentos', 'EPIs', 'Turnover'] as const
 type Tab = typeof TABS[number]
@@ -27,6 +29,8 @@ export default function EmployeeDetail() {
   const [hist, setHist] = useState<Hist[]>([])
   const [docs, setDocs] = useState<Doc[]>([])
   const [trainings, setTrainings] = useState<Training[]>([])
+  const [assignments, setAssignments] = useState<Asg[]>([])
+  const [certs, setCerts] = useState<{ id: string; assignment_id: string; expires_at: string | null }[]>([])
   const [deliveries, setDeliveries] = useState<Delivery[]>([])
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [termination, setTermination] = useState<{ termination_date: string; notes: string | null; termination_reason_id: string } | null>(null)
@@ -53,6 +57,11 @@ export default function EmployeeDetail() {
       setDeliveries((d.data ?? []) as unknown as Delivery[])
       setReasons(Object.fromEntries((r.data ?? []).map((x) => [x.id, x.name])))
       setTermination(term.data ?? null)
+      const [ta, ce] = await Promise.all([
+        supabase.from('training_assignments').select('id, status, progress_pct, due_date, completed_at, courses(title)').eq('employee_id', id).order('created_at', { ascending: false }),
+        supabase.from('certificates').select('id, assignment_id, expires_at').eq('employee_id', id),
+      ])
+      setAssignments((ta.data ?? []) as unknown as Asg[]); setCerts(ce.data ?? [])
       setRefs(await loadRefs())
       loadDocs()
     })()
@@ -172,14 +181,36 @@ export default function EmployeeDetail() {
       )}
 
       {tab === 'Treinamentos' && (
-        <div className="card overflow-x-auto p-0">
-          <table className="w-full">
-            <thead><tr><th className="th">Curso</th><th className="th">Conclusão</th><th className="th">Nota</th><th className="th">Carga horária</th></tr></thead>
-            <tbody>
-              {trainings.map((t) => <tr key={t.id}><td className="td">{t.course_name}</td><td className="td">{fmtDate(t.completed_at)}</td><td className="td">{t.score ?? '—'}</td><td className="td">{t.workload_hours ? `${t.workload_hours} h` : '—'}</td></tr>)}
-              {trainings.length === 0 && <tr><td className="td text-slate-500" colSpan={4}>Sem treinamentos registrados. Os da plataforma entram na Fase 4.</td></tr>}
-            </tbody>
-          </table>
+        <div className="space-y-3">
+          <div className="card overflow-x-auto p-0">
+            <table className="w-full">
+              <thead><tr><th className="th">Curso na plataforma</th><th className="th">Prazo / conclusão</th><th className="th">Progresso</th><th className="th">Situação</th><th className="th">Certificado</th></tr></thead>
+              <tbody>
+                {assignments.map((a) => {
+                  const cert = certs.find((c) => c.assignment_id === a.id)
+                  return (
+                    <tr key={a.id}>
+                      <td className="td">{a.courses?.title}</td>
+                      <td className="td">{a.status === 'completed' ? fmtDate(a.completed_at) : fmtDate(a.due_date)}</td>
+                      <td className="td"><Progress pct={Number(a.progress_pct)} /></td>
+                      <td className="td"><TStatusBadge status={a.status} /></td>
+                      <td className="td">{cert ? <Link to={`/certificates/${cert.id}`} className="text-blue-700">{cert.expires_at ? `válido até ${fmtDate(cert.expires_at)}` : 'ver'}</Link> : '—'}</td>
+                    </tr>
+                  )
+                })}
+                {assignments.length === 0 && <tr><td className="td text-slate-500" colSpan={5}>Nenhum treinamento atribuído.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <div className="card overflow-x-auto p-0">
+            <table className="w-full">
+              <thead><tr><th className="th">Histórico importado</th><th className="th">Conclusão</th><th className="th">Nota</th><th className="th">Carga horária</th></tr></thead>
+              <tbody>
+                {trainings.map((t) => <tr key={t.id}><td className="td">{t.course_name}</td><td className="td">{fmtDate(t.completed_at)}</td><td className="td">{t.score ?? '—'}</td><td className="td">{t.workload_hours ? `${t.workload_hours} h` : '—'}</td></tr>)}
+                {trainings.length === 0 && <tr><td className="td text-slate-500" colSpan={4}>Sem histórico importado.</td></tr>}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

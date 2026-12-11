@@ -9,6 +9,11 @@ const NAV: Item[] = [
   { to: '/dashboard', label: 'Início' },
   { to: '/my-profile', label: 'Meu perfil' },
   { to: '/employees', label: 'Colaboradores', roles: ['ti', 'diretoria', 'rh', 'gestor'] },
+  { to: '/my-trainings', label: 'Meus treinamentos' },
+  { to: '/trainings/team', label: 'Treinamentos da equipe', roles: ['gestor'] },
+  { to: '/trainings/assignments', label: 'Atribuições', roles: ['ti', 'rh', 'diretoria'] },
+  { to: '/trainings/courses', label: 'Cursos', roles: ['ti', 'rh'] },
+  { to: '/trainings/learning-paths', label: 'Trilhas', roles: ['ti', 'rh'] },
   { to: '/recruitment/job-openings', label: 'Recrutamento', roles: ['ti', 'diretoria', 'rh'] },
   { to: '/termination-reasons', label: 'Motivos de desligamento', roles: ['ti', 'rh'] },
   { to: '/admin/users', label: 'Usuários', roles: ['ti'] },
@@ -37,12 +42,12 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen md:flex">
-      <header className="flex items-center justify-between border-b bg-white px-4 py-3 md:hidden">
+      <header className="flex items-center justify-between border-b bg-white px-4 py-3 md:hidden print:hidden">
         <span className="font-semibold">Panflight RH</span>
         <button onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X /> : <Menu />}</button>
       </header>
       {open && <div className="border-b bg-white md:hidden">{nav}</div>}
-      <aside className="hidden w-60 shrink-0 flex-col border-r bg-white md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col border-r bg-white md:flex print:!hidden">
         <div className="px-6 py-4 font-semibold">Panflight RH</div>
         <div className="flex-1">{nav}</div>
         <div className="border-t p-4 text-sm">
@@ -51,9 +56,9 @@ export default function Layout() {
           <button onClick={signOut} className="mt-2 flex items-center gap-1 text-slate-600 hover:text-red-600"><LogOut size={14} /> Sair</button>
         </div>
       </aside>
-      <main className="flex-1 p-4 md:p-8">
+      <main className="flex-1 p-4 md:p-8 print:p-0">
         <Outlet />
-        <button onClick={signOut} className="btn-secondary mt-8 md:hidden"><LogOut size={14} /> Sair</button>
+        <button onClick={signOut} className="btn-secondary mt-8 md:hidden print:hidden"><LogOut size={14} /> Sair</button>
       </main>
     </div>
   )

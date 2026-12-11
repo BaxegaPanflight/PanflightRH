@@ -22,6 +22,15 @@ import JobOpenings from './pages/recruitment/JobOpenings'
 import JobOpeningForm from './pages/recruitment/JobOpeningForm'
 import JobOpeningDetail from './pages/recruitment/JobOpeningDetail'
 import ApplicationDetail from './pages/recruitment/ApplicationDetail'
+import Courses from './pages/trainings/Courses'
+import CourseEditor from './pages/trainings/CourseEditor'
+import LearningPaths from './pages/trainings/LearningPaths'
+import Assignments from './pages/trainings/Assignments'
+import MyTrainings from './pages/trainings/MyTrainings'
+import TrainingPlayer from './pages/trainings/TrainingPlayer'
+import Assessment from './pages/trainings/Assessment'
+import MyCertificates from './pages/trainings/MyCertificates'
+import Certificate from './pages/trainings/Certificate'
 
 export default function App() {
   return (
@@ -49,6 +58,17 @@ export default function App() {
             <Route path="/recruitment/job-openings/:id" element={<RequireRole roles={['ti', 'diretoria', 'rh']}><JobOpeningDetail /></RequireRole>} />
             <Route path="/recruitment/job-openings/:id/edit" element={<RequireRole roles={['ti', 'rh']}><JobOpeningForm /></RequireRole>} />
             <Route path="/recruitment/applications/:id" element={<RequireRole roles={['ti', 'diretoria', 'rh']}><ApplicationDetail /></RequireRole>} />
+            <Route path="/trainings/courses" element={<RequireRole roles={['ti', 'rh']}><Courses /></RequireRole>} />
+            <Route path="/trainings/courses/new" element={<RequireRole roles={['ti', 'rh']}><CourseEditor /></RequireRole>} />
+            <Route path="/trainings/courses/:id/edit" element={<RequireRole roles={['ti', 'rh']}><CourseEditor /></RequireRole>} />
+            <Route path="/trainings/learning-paths" element={<RequireRole roles={['ti', 'rh']}><LearningPaths /></RequireRole>} />
+            <Route path="/trainings/assignments" element={<RequireRole roles={['ti', 'rh', 'diretoria']}><Assignments /></RequireRole>} />
+            <Route path="/trainings/team" element={<RequireRole roles={['gestor', 'ti', 'diretoria', 'rh']}><Assignments manage={false} /></RequireRole>} />
+            <Route path="/my-trainings" element={<MyTrainings />} />
+            <Route path="/my-trainings/:assignmentId" element={<TrainingPlayer />} />
+            <Route path="/my-trainings/:assignmentId/assessment" element={<Assessment />} />
+            <Route path="/my-certificates" element={<MyCertificates />} />
+            <Route path="/certificates/:id" element={<Certificate />} />
             <Route path="/admin/settings" element={<RequireRole roles={['ti']}><Settings /></RequireRole>} />
             <Route path="/admin/audit-logs" element={<RequireRole roles={['ti', 'diretoria']}><AuditLogs /></RequireRole>} />
           </Route>

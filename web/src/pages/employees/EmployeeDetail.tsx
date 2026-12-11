@@ -215,6 +215,8 @@ export default function EmployeeDetail() {
       )}
 
       {tab === 'EPIs' && (
+        <>
+        <Link to={`/epi/employee/${id}`} className="mb-2 inline-block text-sm text-blue-700">Abrir ficha de EPI (entregas, trocas, impressão) →</Link>
         <div className="card overflow-x-auto p-0">
           <table className="w-full">
             <thead><tr><th className="th">EPI</th><th className="th">CA</th><th className="th">Qtd.</th><th className="th">Entrega</th><th className="th">Vencimento</th></tr></thead>
@@ -227,6 +229,7 @@ export default function EmployeeDetail() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {tab === 'Turnover' && <div className="card text-sm text-slate-500">A análise de risco de saída com IA entra na Fase 7.</div>}

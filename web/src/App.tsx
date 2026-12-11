@@ -18,6 +18,10 @@ import EmployeeForm from './pages/employees/EmployeeForm'
 import EmployeeDetail from './pages/employees/EmployeeDetail'
 import Termination from './pages/employees/Termination'
 import TerminationReasons from './pages/employees/TerminationReasons'
+import JobOpenings from './pages/recruitment/JobOpenings'
+import JobOpeningForm from './pages/recruitment/JobOpeningForm'
+import JobOpeningDetail from './pages/recruitment/JobOpeningDetail'
+import ApplicationDetail from './pages/recruitment/ApplicationDetail'
 
 export default function App() {
   return (
@@ -40,6 +44,11 @@ export default function App() {
             <Route path="/employees/:id/edit" element={<RequireRole roles={['ti', 'rh']}><EmployeeForm /></RequireRole>} />
             <Route path="/employees/:id/termination" element={<RequireRole roles={['ti', 'rh']}><Termination /></RequireRole>} />
             <Route path="/termination-reasons" element={<RequireRole roles={['ti', 'rh']}><TerminationReasons /></RequireRole>} />
+            <Route path="/recruitment/job-openings" element={<RequireRole roles={['ti', 'diretoria', 'rh']}><JobOpenings /></RequireRole>} />
+            <Route path="/recruitment/job-openings/new" element={<RequireRole roles={['ti', 'rh']}><JobOpeningForm /></RequireRole>} />
+            <Route path="/recruitment/job-openings/:id" element={<RequireRole roles={['ti', 'diretoria', 'rh']}><JobOpeningDetail /></RequireRole>} />
+            <Route path="/recruitment/job-openings/:id/edit" element={<RequireRole roles={['ti', 'rh']}><JobOpeningForm /></RequireRole>} />
+            <Route path="/recruitment/applications/:id" element={<RequireRole roles={['ti', 'diretoria', 'rh']}><ApplicationDetail /></RequireRole>} />
             <Route path="/admin/settings" element={<RequireRole roles={['ti']}><Settings /></RequireRole>} />
             <Route path="/admin/audit-logs" element={<RequireRole roles={['ti', 'diretoria']}><AuditLogs /></RequireRole>} />
           </Route>

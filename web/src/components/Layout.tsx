@@ -9,6 +9,7 @@ const NAV: Item[] = [
   { to: '/dashboard', label: 'Início' },
   { to: '/my-profile', label: 'Meu perfil' },
   { to: '/employees', label: 'Colaboradores', roles: ['ti', 'diretoria', 'rh', 'gestor'] },
+  { to: '/recruitment/job-openings', label: 'Recrutamento', roles: ['ti', 'diretoria', 'rh'] },
   { to: '/termination-reasons', label: 'Motivos de desligamento', roles: ['ti', 'rh'] },
   { to: '/admin/users', label: 'Usuários', roles: ['ti'] },
   { to: '/admin/org-structure', label: 'Estrutura', roles: ['ti'] },

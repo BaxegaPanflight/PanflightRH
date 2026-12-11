@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Printer } from 'lucide-react'
+import { PenLine, Printer } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { fmtDate, fmtCpf } from '../../lib/employees'
 import { ExpiryBadge, CORRECTABLE_FIELDS, today } from '../../lib/epi'
+import { SignTermDialog, SignedTerms } from './EpiSignature'
 
 type D = {
-  id: string; quantity: number; delivered_at: string; expires_at: string; status: string; paper_receipt_signed: boolean; notes: string | null
+  id: string; quantity: number; delivered_at: string; expires_at: string; status: string; paper_receipt_signed: boolean; signature_id: string | null; notes: string | null
   epi_items: { name: string; ca_number: string | null } | null
 }
 type Corr = { id: string; delivery_id: string; field_name: string; old_value: string | null; new_value: string | null; reason: string; created_at: string }
@@ -26,12 +27,14 @@ export default function EmployeeEpi() {
   const [form, setForm] = useState({ field: 'quantity', value: '', reason: '', qty: '', date: today(), back: true })
   const [err, setErr] = useState('')
   const [onlyActive, setOnlyActive] = useState(false)
+  const [signing, setSigning] = useState(false)
+  const [sigReload, setSigReload] = useState(0)
 
   async function load() {
     if (!empId) return
     const [e, d] = await Promise.all([
       supabase.from('employees').select('full_name, cpf, registration_number, hire_date, companies(name, cnpj), job_positions(title)').eq('id', empId).maybeSingle(),
-      supabase.from('epi_deliveries').select('id, quantity, delivered_at, expires_at, status, paper_receipt_signed, notes, epi_items(name, ca_number)').eq('employee_id', empId).order('delivered_at', { ascending: false }),
+      supabase.from('epi_deliveries').select('id, quantity, delivered_at, expires_at, status, paper_receipt_signed, signature_id, notes, epi_items(name, ca_number)').eq('employee_id', empId).order('delivered_at', { ascending: false }),
     ])
     setEmp(e.data as unknown as Emp); const ds = (d.data ?? []) as unknown as D[]; setList(ds)
     if (ds.length) {
@@ -63,6 +66,7 @@ export default function EmployeeEpi() {
   if (!emp) return <p className="text-slate-500">Carregando…</p>
   const shown = list.filter((d) => !onlyActive || d.status === 'active')
   const mine = !params.employeeId
+  const unsigned = list.filter((d) => d.status === 'active' && !d.signature_id && !d.paper_receipt_signed)
 
   return (
     <div className="space-y-4">
@@ -71,6 +75,7 @@ export default function EmployeeEpi() {
         <div className="flex flex-wrap gap-2">
           {canEdit && !mine && <Link to={`/epi/deliveries/new?employee=${empId}`} className="btn">Nova entrega</Link>}
           {canEdit && !mine && <button className="btn-secondary" onClick={markSigned}>Marcar ficha assinada</button>}
+          {(mine || canEdit) && unsigned.length > 0 && <button className="btn" onClick={() => setSigning(true)}><PenLine size={16} /> Assinar termo ({unsigned.length})</button>}
           <button className="btn-secondary" onClick={() => window.print()}><Printer size={16} /> Imprimir ficha</button>
         </div>
       </div>
@@ -98,7 +103,7 @@ export default function EmployeeEpi() {
                 <td className="td">{d.quantity}</td>
                 <td className="td">{fmtDate(d.delivered_at)}</td>
                 <td className="td">{fmtDate(d.expires_at)}</td>
-                <td className="td"><ExpiryBadge status={d.status} expires={d.expires_at} />{d.paper_receipt_signed && <span className="ml-1 text-xs text-slate-500 print:hidden">✓ assinada</span>}</td>
+                <td className="td"><ExpiryBadge status={d.status} expires={d.expires_at} />{d.signature_id ? <span className="ml-1 text-xs text-green-700">✓ assinado eletronicamente</span> : d.paper_receipt_signed && <span className="ml-1 text-xs text-slate-500 print:hidden">✓ assinada</span>}</td>
                 <td className="td hidden w-40 print:table-cell"></td>
                 {canEdit && !mine && (
                   <td className="td whitespace-nowrap text-xs print:hidden">
@@ -144,6 +149,10 @@ export default function EmployeeEpi() {
           <div className="flex gap-2"><button className="btn" onClick={run}>Confirmar</button><button className="btn-secondary" onClick={() => setAction(null)}>Cancelar</button></div>
         </section>
       )}
+
+      <SignedTerms employeeId={empId} reload={sigReload} />
+      {signing && <SignTermDialog employeeId={empId} employeeName={emp.full_name} pending={unsigned} mine={mine}
+        onClose={() => setSigning(false)} onDone={() => { setSigning(false); setSigReload((n) => n + 1); load() }} />}
 
       {corrs.length > 0 && (
         <section className="card print:hidden">

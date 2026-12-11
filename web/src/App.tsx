@@ -12,6 +12,12 @@ import Settings from './pages/admin/Settings'
 import AuditLogs from './pages/admin/AuditLogs'
 import DataImports from './pages/admin/DataImports'
 import DataImportDetail from './pages/admin/DataImportDetail'
+import JobPositions from './pages/admin/JobPositions'
+import EmployeeList from './pages/employees/EmployeeList'
+import EmployeeForm from './pages/employees/EmployeeForm'
+import EmployeeDetail from './pages/employees/EmployeeDetail'
+import Termination from './pages/employees/Termination'
+import TerminationReasons from './pages/employees/TerminationReasons'
 
 export default function App() {
   return (
@@ -27,7 +33,14 @@ export default function App() {
             <Route path="/admin/org-structure" element={<RequireRole roles={['ti']}><OrgStructure /></RequireRole>} />
             <Route path="/admin/data-imports" element={<RequireRole roles={['ti']}><DataImports /></RequireRole>} />
             <Route path="/admin/data-imports/:id" element={<RequireRole roles={['ti']}><DataImportDetail /></RequireRole>} />
-            <Route path="/admin/settings"element={<RequireRole roles={['ti']}><Settings /></RequireRole>} />
+            <Route path="/admin/job-positions" element={<RequireRole roles={['ti']}><JobPositions /></RequireRole>} />
+            <Route path="/employees" element={<RequireRole roles={['ti', 'diretoria', 'rh', 'gestor']}><EmployeeList /></RequireRole>} />
+            <Route path="/employees/new" element={<RequireRole roles={['ti', 'rh']}><EmployeeForm /></RequireRole>} />
+            <Route path="/employees/:id" element={<EmployeeDetail />} />
+            <Route path="/employees/:id/edit" element={<RequireRole roles={['ti', 'rh']}><EmployeeForm /></RequireRole>} />
+            <Route path="/employees/:id/termination" element={<RequireRole roles={['ti', 'rh']}><Termination /></RequireRole>} />
+            <Route path="/termination-reasons" element={<RequireRole roles={['ti', 'rh']}><TerminationReasons /></RequireRole>} />
+            <Route path="/admin/settings" element={<RequireRole roles={['ti']}><Settings /></RequireRole>} />
             <Route path="/admin/audit-logs" element={<RequireRole roles={['ti', 'diretoria']}><AuditLogs /></RequireRole>} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

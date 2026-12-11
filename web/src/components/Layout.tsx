@@ -8,8 +8,11 @@ type Item = { to: string; label: string; roles?: AppRole[] }
 const NAV: Item[] = [
   { to: '/dashboard', label: 'Início' },
   { to: '/my-profile', label: 'Meu perfil' },
+  { to: '/employees', label: 'Colaboradores', roles: ['ti', 'diretoria', 'rh', 'gestor'] },
+  { to: '/termination-reasons', label: 'Motivos de desligamento', roles: ['ti', 'rh'] },
   { to: '/admin/users', label: 'Usuários', roles: ['ti'] },
   { to: '/admin/org-structure', label: 'Estrutura', roles: ['ti'] },
+  { to: '/admin/job-positions', label: 'Cargos', roles: ['ti'] },
   { to: '/admin/data-imports', label: 'Importação de dados', roles: ['ti'] },
   { to: '/admin/settings', label: 'Configurações', roles: ['ti'] },
   { to: '/admin/audit-logs', label: 'Auditoria', roles: ['ti', 'diretoria'] },

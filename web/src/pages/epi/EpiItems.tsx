@@ -5,9 +5,9 @@ import { daysUntil } from '../../lib/epi'
 
 type Item = {
   id: string; name: string; ca_number: string | null; ca_expiration: string | null; category: string | null
-  replacement_days: number; unit: string; min_stock: number; is_active: boolean; epi_stock: { quantity: number } | null
+  replacement_days: number; barcode: string | null; unit: string; min_stock: number; is_active: boolean; epi_stock: { quantity: number } | null
 }
-const EMPTY = { name: '', ca_number: '', ca_expiration: '', category: '', replacement_days: '', unit: 'un', min_stock: '0' }
+const EMPTY = { name: '', ca_number: '', ca_expiration: '', category: '', replacement_days: '', unit: 'un', min_stock: '0', barcode: '' }
 
 export default function EpiItems() {
   const [list, setList] = useState<Item[]>([])
@@ -24,7 +24,7 @@ export default function EpiItems() {
     if (!form.name.trim()) return setErr('Informe o nome')
     if (!days || days <= 0) return setErr('Prazo de troca é obrigatório e deve ser maior que zero')
     const row = {
-      name: form.name.trim(), ca_number: form.ca_number.trim() || null, ca_expiration: form.ca_expiration || null,
+      name: form.name.trim(), ca_number: form.ca_number.trim() || null, ca_expiration: form.ca_expiration || null, barcode: form.barcode.trim() || null,
       category: form.category.trim() || null, replacement_days: days, unit: form.unit.trim() || 'un', min_stock: parseInt(form.min_stock) || 0,
     }
     const { error } = editing ? await supabase.from('epi_items').update(row).eq('id', editing) : await supabase.from('epi_items').insert(row)
@@ -33,7 +33,7 @@ export default function EpiItems() {
   }
   function edit(i: Item) {
     setEditing(i.id)
-    setForm({ name: i.name, ca_number: i.ca_number ?? '', ca_expiration: i.ca_expiration ?? '', category: i.category ?? '', replacement_days: String(i.replacement_days), unit: i.unit, min_stock: String(i.min_stock) })
+    setForm({ name: i.name, ca_number: i.ca_number ?? '', ca_expiration: i.ca_expiration ?? '', category: i.category ?? '', replacement_days: String(i.replacement_days), unit: i.unit, min_stock: String(i.min_stock), barcode: i.barcode ?? '' })
     window.scrollTo(0, document.body.scrollHeight)
   }
   async function toggle(i: Item) {
@@ -87,6 +87,7 @@ export default function EpiItems() {
         {f('replacement_days', 'Prazo de troca (dias) *', { inputMode: 'numeric' })}
         {f('unit', 'Unidade')}
         {f('min_stock', 'Estoque mínimo', { inputMode: 'numeric' })}
+        {f('barcode', 'Código de barras do fabricante', { placeholder: 'opcional (EAN)' })}
         <p className="text-xs text-slate-500 md:col-span-4">O prazo de troca define o vencimento de cada entrega. O saldo muda só por entradas, entregas e ajustes em Estoque.</p>
         <div className="flex gap-2 md:col-span-4">
           <button className="btn" onClick={save}>{editing ? 'Salvar' : 'Cadastrar'}</button>

@@ -21,6 +21,7 @@ const NAV: Item[] = [
   { to: '/epi/expirations', label: 'Vencimentos de EPI', roles: ['ti', 'rh', 'diretoria', 'gestor'] },
   { to: '/epi/stock', label: 'Estoque de EPI', roles: ['ti', 'rh', 'diretoria'] },
   { to: '/epi/items', label: 'Tipos de EPI', roles: ['ti', 'rh'] },
+  { to: '/epi/codes', label: 'Crachás e etiquetas', roles: ['ti', 'rh'] },
   { to: '/recruitment/job-openings', label: 'Recrutamento', roles: ['ti', 'diretoria', 'rh'] },
   { to: '/termination-reasons', label: 'Motivos de desligamento', roles: ['ti', 'rh'] },
   { to: '/admin/users', label: 'Usuários', roles: ['ti'] },

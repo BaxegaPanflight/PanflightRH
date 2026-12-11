@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { today } from '../../lib/epi'
+import { ScanButton, resolveCode } from '../../lib/codes'
 
 type Emp = { id: string; full_name: string; cpf: string; registration_number: string | null }
 type Item = { id: string; name: string; ca_number: string | null; unit: string; replacement_days: number; epi_stock: { quantity: number } | null }
@@ -19,6 +20,30 @@ export default function NewDelivery() {
   const [notes, setNotes] = useState('')
   const [lines, setLines] = useState<Line[]>([{ item: '', qty: '1' }])
   const [errs, setErrs] = useState<string[]>([])
+  const [scanMsg, setScanMsg] = useState('')
+  const [gun, setGun] = useState('')
+
+  // QR do crachá, QR da etiqueta, código de barras, CA, matrícula ou CPF
+  async function onScan(code: string) {
+    setScanMsg('')
+    const r = await resolveCode(code)
+    if (!r) return setScanMsg(`Código não reconhecido: ${code}`)
+    if (r.kind === 'employee') {
+      if (!emps.some((e) => e.id === r.id)) return setScanMsg('Colaborador não encontrado ou desligado')
+      setEmp(r.id); setQ('')
+    } else {
+      const it = items.find((i) => i.id === r.id)
+      if (!it) return setScanMsg('EPI inativo ou não encontrado')
+      if ((it.epi_stock?.quantity ?? 0) === 0) return setScanMsg(`${it.name}: sem saldo em estoque`)
+      setLines((ls) => {
+        const i = ls.findIndex((l) => l.item === r.id)
+        if (i >= 0) return ls.map((l, j) => (j === i ? { ...l, qty: String((parseInt(l.qty) || 0) + 1) } : l))
+        const empty = ls.findIndex((l) => !l.item)
+        return empty >= 0 ? ls.map((l, j) => (j === empty ? { item: r.id, qty: '1' } : l)) : [...ls, { item: r.id, qty: '1' }]
+      })
+      setScanMsg(`${it.name} adicionado`)
+    }
+  }
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -58,6 +83,12 @@ export default function NewDelivery() {
   return (
     <div className="max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold">Registrar entrega de EPI</h1>
+      <section className="card flex flex-wrap items-center gap-2">
+        <ScanButton onCode={onScan} label="Ler crachá ou etiqueta" />
+        <input className="input flex-1" placeholder="ou leitor USB: bipe o código aqui" value={gun} onChange={(e) => setGun(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && gun.trim()) { e.preventDefault(); onScan(gun); setGun("") } }} />
+        {scanMsg && <p className="w-full text-sm text-slate-700">{scanMsg}</p>}
+      </section>
       {errs.length > 0 && <ul className="rounded bg-red-50 p-2 text-sm text-red-700">{errs.map((x, i) => <li key={i}>{x}</li>)}</ul>}
 
       <section className="card space-y-2">

@@ -7,6 +7,7 @@ import {
   loadRefs, teamLabel, tenure, fmtCpf, fmtDate, fmtMoney, StatusBadge, EVENT_LABELS, type Refs,
 } from '../../lib/employees'
 import { TStatusBadge, Progress } from '../../lib/trainings'
+import { TurnoverPanel } from '../turnover/TurnoverDetail'
 
 type Emp = Record<string, any>
 type Hist = { id: string; event_type: string; from_value: Record<string, unknown> | null; to_value: Record<string, unknown> | null; effective_date: string; notes: string | null }
@@ -232,7 +233,7 @@ export default function EmployeeDetail() {
         </>
       )}
 
-      {tab === 'Turnover' && <div className="card text-sm text-slate-500">A análise de risco de saída com IA entra na Fase 7.</div>}
+      {tab === 'Turnover' && <TurnoverPanel employeeId={id!} />}
     </div>
   )
 }

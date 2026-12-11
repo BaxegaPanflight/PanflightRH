@@ -36,6 +36,7 @@ import EpiStock from './pages/epi/EpiStock'
 import NewDelivery from './pages/epi/NewDelivery'
 import Deliveries from './pages/epi/Deliveries'
 import EmployeeEpi from './pages/epi/EmployeeEpi'
+import Expirations from './pages/epi/Expirations'
 
 export default function App() {
   return (
@@ -78,7 +79,7 @@ export default function App() {
             <Route path="/epi/stock" element={<RequireRole roles={['ti', 'rh', 'diretoria']}><EpiStock /></RequireRole>} />
             <Route path="/epi/deliveries/new" element={<RequireRole roles={['ti', 'rh']}><NewDelivery /></RequireRole>} />
             <Route path="/epi/deliveries" element={<RequireRole roles={['ti', 'rh', 'diretoria']}><Deliveries /></RequireRole>} />
-            <Route path="/epi/expirations" element={<RequireRole roles={['ti', 'rh', 'diretoria', 'gestor']}><Deliveries expiring /></RequireRole>} />
+            <Route path="/epi/expirations" element={<RequireRole roles={['ti', 'rh', 'diretoria', 'gestor']}><Expirations /></RequireRole>} />
             <Route path="/epi/employee/:employeeId" element={<EmployeeEpi />} />
             <Route path="/my-epis" element={<EmployeeEpi />} />
             <Route path="/admin/settings" element={<RequireRole roles={['ti']}><Settings /></RequireRole>} />

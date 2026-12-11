@@ -39,6 +39,7 @@ import EmployeeEpi from './pages/epi/EmployeeEpi'
 import Expirations from './pages/epi/Expirations'
 import Turnover from './pages/turnover/Turnover'
 import TurnoverDetail from './pages/turnover/TurnoverDetail'
+import ExecutiveReport from './pages/reports/ExecutiveReport'
 
 export default function App() {
   return (
@@ -86,6 +87,7 @@ export default function App() {
             <Route path="/my-epis" element={<EmployeeEpi />} />
             <Route path="/turnover" element={<RequireRole roles={['ti', 'diretoria', 'rh', 'gestor']}><Turnover /></RequireRole>} />
             <Route path="/turnover/:employeeId" element={<RequireRole roles={['ti', 'diretoria', 'rh', 'gestor']}><TurnoverDetail /></RequireRole>} />
+            <Route path="/reports/executive" element={<RequireRole roles={['ti', 'diretoria', 'rh']}><ExecutiveReport /></RequireRole>} />
             <Route path="/admin/settings" element={<RequireRole roles={['ti']}><Settings /></RequireRole>} />
             <Route path="/admin/audit-logs" element={<RequireRole roles={['ti', 'diretoria']}><AuditLogs /></RequireRole>} />
           </Route>

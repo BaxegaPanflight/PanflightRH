@@ -15,6 +15,7 @@ const NAV: Item[] = [
   { to: '/trainings/courses', label: 'Cursos', roles: ['ti', 'rh'] },
   { to: '/trainings/learning-paths', label: 'Trilhas', roles: ['ti', 'rh'] },
   { to: '/my-epis', label: 'Meus EPIs' },
+  { to: '/reports/executive', label: 'Painel executivo', roles: ['ti', 'diretoria', 'rh'] },
   { to: '/turnover', label: 'Risco de turnover', roles: ['ti', 'diretoria', 'rh', 'gestor'] },
   { to: '/epi/deliveries', label: 'Entregas de EPI', roles: ['ti', 'rh', 'diretoria'] },
   { to: '/epi/expirations', label: 'Vencimentos de EPI', roles: ['ti', 'rh', 'diretoria', 'gestor'] },

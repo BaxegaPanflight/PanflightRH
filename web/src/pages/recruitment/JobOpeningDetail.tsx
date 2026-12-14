@@ -6,7 +6,7 @@ import { useAuth } from '../../lib/auth'
 import { JOB_STATUS_LABELS, STAGE_LABELS, StageBadge, ScoreBadge, uploadResume, screenApplications } from '../../lib/recruitment'
 
 type Opening = { id: string; title: string; status: string; requirements: string; desired_profile: string | null; job_positions: { title: string } | null }
-type App = {
+type App = { source?: string;
   id: string; stage: string; ai_score: number | null; ai_summary: string | null; ai_status: string | null; ai_error: string | null
   resume_text: string | null; created_at: string; candidates: { full_name: string; email: string | null } | null
 }
@@ -26,7 +26,7 @@ export default function JobOpeningDetail() {
     const [j, a] = await Promise.all([
       supabase.from('job_openings').select('id, title, status, requirements, desired_profile, job_positions(title)').eq('id', id!).single(),
       supabase.from('candidate_applications')
-        .select('id, stage, ai_score, ai_summary, ai_status, ai_error, resume_text, created_at, candidates(full_name, email)')
+        .select('id, stage, ai_score, ai_summary, ai_status, ai_error, resume_text, source, created_at, candidates(full_name, email)')
         .eq('job_opening_id', id!),
     ])
     setJob(j.data as unknown as Opening)
@@ -114,6 +114,7 @@ export default function JobOpeningDetail() {
                 <td className="td">
                   <Link to={`/recruitment/applications/${a.id}`} className="font-medium text-blue-700 hover:underline">{a.candidates?.full_name}</Link>
                   {a.candidates?.email && <div className="text-xs text-slate-500">{a.candidates.email}</div>}
+                  {a.source === 'site' && <span className="rounded bg-blue-100 px-1.5 text-xs text-blue-800">via site</span>}
                 </td>
                 <td className="td max-w-xl text-slate-600">
                   {a.ai_status === 'error' ? <span className="text-red-700">{a.ai_error}</span>

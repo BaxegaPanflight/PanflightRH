@@ -3,6 +3,7 @@ import { AuthProvider } from './lib/auth'
 import { RequireAuth, RequireRole } from './components/Guards'
 import Layout from './components/Layout'
 import Login from './pages/Login'
+import Careers from './pages/Careers'
 import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
 import MyProfile from './pages/MyProfile'
@@ -49,6 +50,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/trabalhe-conosco" element={<Careers />} />
           <Route element={<RequireAuth><Layout /></RequireAuth>}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/my-profile" element={<MyProfile />} />

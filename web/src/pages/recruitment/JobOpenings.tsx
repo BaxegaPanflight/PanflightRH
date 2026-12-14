@@ -31,7 +31,7 @@ export default function JobOpenings() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Vagas</h1>
-        {hasRole('ti', 'rh') && <Link to="/recruitment/job-openings/new" className="btn"><Plus size={16} /> Nova vaga</Link>}
+        {hasRole('ti', 'rh') && <div className="flex gap-2"><CopyLink /><Link to="/recruitment/job-openings/new" className="btn"><Plus size={16} /> Nova vaga</Link></div>}
       </div>
       <div className="flex gap-1">
         {[['open', 'Abertas'], ['draft', 'Rascunhos'], ['closed', 'Encerradas'], ['', 'Todas']].map(([k, v]) => (
@@ -62,4 +62,11 @@ export default function JobOpenings() {
       </div>
     </div>
   )
+}
+
+// Link público "Trabalhe conosco" para divulgar
+function CopyLink() {
+  const [ok, setOk] = useState(false)
+  const url = `${location.origin}/trabalhe-conosco`
+  return <button className="btn-secondary" title={url} onClick={() => { navigator.clipboard.writeText(url); setOk(true); setTimeout(() => setOk(false), 2000) }}>{ok ? 'Link copiado!' : 'Copiar link de candidatura'}</button>
 }

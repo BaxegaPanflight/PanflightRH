@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../lib/auth'
 
 type Position = { id: string; company_id: string; title: string; cbo_code: string | null; description: string | null }
 type Company = { id: string; name: string }
 
 export default function JobPositions() {
+  const isTi = useAuth().hasRole('ti')
   const [list, setList] = useState<Position[]>([])
   const [companies, setCompanies] = useState<Company[]>([])
   const [form, setForm] = useState({ company_id: '', title: '', cbo_code: '', description: '' })
@@ -43,7 +45,7 @@ export default function JobPositions() {
                 <td className="td"><input className="input w-28" defaultValue={p.cbo_code ?? ''} onBlur={(e) => e.target.value !== (p.cbo_code ?? '') && upd(p.id, 'cbo_code', e.target.value)} /></td>
                 <td className="td"><input className="input" defaultValue={p.description ?? ''} onBlur={(e) => e.target.value !== (p.description ?? '') && upd(p.id, 'description', e.target.value)} /></td>
                 {companies.length > 1 && <td className="td">{companies.find((c) => c.id === p.company_id)?.name}</td>}
-                <td className="td"><button className="text-xs text-red-600" onClick={() => confirm(`Excluir o cargo ${p.title}?`) && run(supabase.from('job_positions').delete().eq('id', p.id))}>excluir</button></td>
+                <td className="td">{isTi && <button className="text-xs text-red-600" onClick={() => confirm(`Excluir o cargo ${p.title}?`) && run(supabase.from('job_positions').delete().eq('id', p.id))}>excluir</button>}</td>
               </tr>
             ))}
             {list.length === 0 && <tr><td className="td text-slate-500" colSpan={5}>Nenhum cargo cadastrado.</td></tr>}

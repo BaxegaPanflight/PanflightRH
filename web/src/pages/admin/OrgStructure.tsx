@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../lib/auth'
 
 type Company = { id: string; name: string; cnpj: string | null }
 type Dept = { id: string; company_id: string; name: string }
@@ -7,6 +8,7 @@ type Team = { id: string; department_id: string; name: string; manager_employee_
 type Emp = { id: string; full_name: string; status: string; team_id: string | null }
 
 export default function OrgStructure() {
+  const isTi = useAuth().hasRole('ti')
   const [companies, setCompanies] = useState<Company[]>([])
   const [depts, setDepts] = useState<Dept[]>([])
   const [teams, setTeams] = useState<Team[]>([])
@@ -55,7 +57,7 @@ export default function OrgStructure() {
         <ul className="text-sm">{depts.map((d) => (
           <li key={d.id} className="flex items-center justify-between border-b py-1">
             <span>{d.name} <span className="text-slate-500">· {companies.find((c) => c.id === d.company_id)?.name}</span></span>
-            <button className="text-xs text-red-600" onClick={() => confirm('Excluir setor?') && run(supabase.from('departments').delete().eq('id', d.id))}>excluir</button>
+            {isTi && <button className="text-xs text-red-600" onClick={() => confirm('Excluir setor?') && run(supabase.from('departments').delete().eq('id', d.id))}>excluir</button>}
           </li>))}
         </ul>
         <div className="flex flex-wrap gap-2">
@@ -82,7 +84,7 @@ export default function OrgStructure() {
                   <option value="">— sem gestor —</option>{empOptions}
                 </select>
               </td>
-              <td className="td"><button className="text-xs text-red-600" onClick={() => confirm('Excluir equipe?') && run(supabase.from('teams').delete().eq('id', t.id))}>excluir</button></td>
+              <td className="td">{isTi && <button className="text-xs text-red-600" onClick={() => confirm('Excluir equipe?') && run(supabase.from('teams').delete().eq('id', t.id))}>excluir</button>}</td>
             </tr>))}
           </tbody>
         </table></div>

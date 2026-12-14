@@ -53,10 +53,10 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/my-profile" element={<MyProfile />} />
             <Route path="/admin/users" element={<RequireRole roles={['ti']}><Users /></RequireRole>} />
-            <Route path="/admin/org-structure" element={<RequireRole roles={['ti']}><OrgStructure /></RequireRole>} />
+            <Route path="/admin/org-structure" element={<RequireRole roles={['ti', 'rh']}><OrgStructure /></RequireRole>} />
             <Route path="/admin/data-imports" element={<RequireRole roles={['ti']}><DataImports /></RequireRole>} />
             <Route path="/admin/data-imports/:id" element={<RequireRole roles={['ti']}><DataImportDetail /></RequireRole>} />
-            <Route path="/admin/job-positions" element={<RequireRole roles={['ti']}><JobPositions /></RequireRole>} />
+            <Route path="/admin/job-positions" element={<RequireRole roles={['ti', 'rh']}><JobPositions /></RequireRole>} />
             <Route path="/employees" element={<RequireRole roles={['ti', 'diretoria', 'rh', 'gestor']}><EmployeeList /></RequireRole>} />
             <Route path="/employees/new" element={<RequireRole roles={['ti', 'rh']}><EmployeeForm /></RequireRole>} />
             <Route path="/employees/:id" element={<EmployeeDetail />} />

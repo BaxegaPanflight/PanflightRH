@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Pencil, Upload, Sparkles, Loader2 } from 'lucide-react'
+import { Pencil, Upload, Sparkles, Loader2, Ban } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { JOB_STATUS_LABELS, STAGE_LABELS, StageBadge, ScoreBadge, uploadResume, screenApplications } from '../../lib/recruitment'
 
-type Opening = { id: string; title: string; status: string; requirements: string; desired_profile: string | null; job_positions: { title: string } | null }
+type Opening = { id: string; title: string; status: string; requirements: string; desired_profile: string | null; close_reason: string | null; closed_at: string | null; job_positions: { title: string } | null }
 type App = { source?: string;
   id: string; stage: string; ai_score: number | null; ai_summary: string | null; ai_status: string | null; ai_error: string | null
   resume_text: string | null; created_at: string; candidates: { full_name: string; email: string | null } | null
@@ -24,7 +24,7 @@ export default function JobOpeningDetail() {
 
   async function load() {
     const [j, a] = await Promise.all([
-      supabase.from('job_openings').select('id, title, status, requirements, desired_profile, job_positions(title)').eq('id', id!).single(),
+      supabase.from('job_openings').select('id, title, status, requirements, desired_profile, close_reason, closed_at, job_positions(title)').eq('id', id!).single(),
       supabase.from('candidate_applications')
         .select('id, stage, ai_score, ai_summary, ai_status, ai_error, resume_text, source, created_at, candidates(full_name, email)')
         .eq('job_opening_id', id!),
@@ -33,6 +33,13 @@ export default function JobOpeningDetail() {
     setApps((a.data ?? []) as unknown as App[])
   }
   useEffect(() => { load() }, [id])
+
+  async function cancelJob() {
+    const reason = prompt('Motivo do cancelamento da vaga:')
+    if (reason === null) return
+    const { error } = await supabase.rpc('cancel_job_opening', { _job_opening_id: id, _reason: reason })
+    if (error) alert(error.message); else load()
+  }
 
   // Ranqueado por nota da IA; sem nota ficam no fim
   const list = useMemo(() => apps.filter((a) => !stage || a.stage === stage)
@@ -70,9 +77,13 @@ export default function JobOpeningDetail() {
           <h1 className="text-2xl font-semibold">{job.title}</h1>
           <p className="text-sm text-slate-600">{job.job_positions?.title} · {JOB_STATUS_LABELS[job.status]}</p>
         </div>
-        {canEdit && <Link to={`/recruitment/job-openings/${id}/edit`} className="btn-secondary"><Pencil size={14} /> Editar vaga</Link>}
+        {canEdit && <div className="flex gap-2">
+          {['draft', 'open'].includes(job.status) && <button className="btn-secondary text-red-700" onClick={cancelJob}><Ban size={14} /> Cancelar vaga</button>}
+          {job.status !== 'cancelled' && <Link to={`/recruitment/job-openings/${id}/edit`} className="btn-secondary"><Pencil size={14} /> Editar vaga</Link>}
+        </div>}
       </div>
 
+      {job.close_reason && <p className={`rounded p-2 text-sm ${job.status === 'cancelled' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-800'}`}>{JOB_STATUS_LABELS[job.status]} em {job.closed_at ? new Date(job.closed_at + 'T00:00').toLocaleDateString('pt-BR') : '—'}: {job.close_reason}</p>}
       <details className="card">
         <summary className="cursor-pointer text-sm font-medium">Requisitos e perfil desejado</summary>
         <div className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{job.requirements}</div>

@@ -62,7 +62,7 @@ export default function JobOpeningForm() {
           </select></div>
         <div><label className="label">Situação</label>
           <select className="input" value={f.status} onChange={set('status')}>
-            <option value="draft">Rascunho</option><option value="open">Aberta</option><option value="closed">Encerrada</option>
+            <option value="draft">Rascunho</option><option value="open">Aberta</option><option value="closed">Finalizada</option>{f.status === 'cancelled' && <option value="cancelled" disabled>Cancelada</option>}
           </select></div>
       </div>
       <div><label className="label">Requisitos *</label>

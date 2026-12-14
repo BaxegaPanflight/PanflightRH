@@ -26,7 +26,7 @@ export default function ApplicationDetail() {
   const [refs, setRefs] = useState<Refs>({ companies: [], depts: [], teams: [], positions: [] })
   const [cand, setCand] = useState({ full_name: '', email: '', phone: '', cpf: '' })
   const [notes, setNotes] = useState('')
-  const [hire, setHire] = useState<{ open: boolean; team_id: string; job_position_id: string; hire_date: string }>({ open: false, team_id: '', job_position_id: '', hire_date: new Date().toISOString().slice(0, 10) })
+  const [hire, setHire] = useState<{ open: boolean; team_id: string; job_position_id: string; hire_date: string; close_job: boolean }>({ open: false, close_job: true, team_id: '', job_position_id: '', hire_date: new Date().toISOString().slice(0, 10) })
   const [err, setErr] = useState('')
   const [ok, setOk] = useState('')
   const [busy, setBusy] = useState(false)
@@ -71,7 +71,7 @@ export default function ApplicationDetail() {
     setBusy(true); setErr('')
     await supabase.from('candidates').update({ full_name: cand.full_name.trim(), email: cand.email.trim().toLowerCase() || null, phone: cand.phone.trim() || null }).eq('id', app!.candidate_id)
     const { data, error } = await supabase.rpc('hire_candidate', {
-      _application_id: id, _team_id: hire.team_id || null, _job_position_id: hire.job_position_id, _hire_date: hire.hire_date, _cpf: cand.cpf,
+      _application_id: id, _team_id: hire.team_id || null, _job_position_id: hire.job_position_id, _hire_date: hire.hire_date, _cpf: cand.cpf, _close_job: hire.close_job,
     })
     setBusy(false)
     if (error) return setErr(error.message)
@@ -156,6 +156,7 @@ export default function ApplicationDetail() {
                 </select></div>
               <div><label className="label">Admissão *</label><input type="date" className="input" value={hire.hire_date} onChange={(e) => setHire({ ...hire, hire_date: e.target.value })} /></div>
               <div className="flex items-end"><button className="btn w-full" disabled={busy} onClick={doHire}>Confirmar contratação</button></div>
+              <label className="flex items-center gap-2 text-sm md:col-span-4"><input type="checkbox" checked={hire.close_job} onChange={(e) => setHire({ ...hire, close_job: e.target.checked })} /> Finalizar a vaga após esta contratação (desmarque se ainda houver outras posições)</label>
               <p className="text-xs text-slate-500 md:col-span-4">Cria o colaborador com os dados do candidato (CPF obrigatório). Depois complete a ficha em Colaboradores.</p>
             </div>
           )}

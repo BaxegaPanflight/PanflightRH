@@ -34,7 +34,7 @@ export default function JobOpenings() {
         {hasRole('ti', 'rh') && <div className="flex gap-2"><CopyLink /><Link to="/recruitment/job-openings/new" className="btn"><Plus size={16} /> Nova vaga</Link></div>}
       </div>
       <div className="flex gap-1">
-        {[['open', 'Abertas'], ['draft', 'Rascunhos'], ['closed', 'Encerradas'], ['', 'Todas']].map(([k, v]) => (
+        {[['open', 'Abertas'], ['draft', 'Rascunhos'], ['closed', 'Finalizadas'], ['cancelled', 'Canceladas'], ['', 'Todas']].map(([k, v]) => (
           <button key={k} onClick={() => setStatus(k)} className={`rounded-md px-3 py-1 text-sm ${status === k ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 border'}`}>{v}</button>
         ))}
       </div>

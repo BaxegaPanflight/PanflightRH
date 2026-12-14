@@ -7,7 +7,7 @@ const STAGE_COLORS: Record<string, string> = {
   received: 'bg-slate-100 text-slate-700', screened: 'bg-blue-100 text-blue-800', interview: 'bg-purple-100 text-purple-800',
   approved: 'bg-green-100 text-green-800', rejected: 'bg-red-100 text-red-800', hired: 'bg-emerald-200 text-emerald-900',
 }
-export const JOB_STATUS_LABELS: Record<string, string> = { draft: 'Rascunho', open: 'Aberta', closed: 'Encerrada' }
+export const JOB_STATUS_LABELS: Record<string, string> = { draft: 'Rascunho', open: 'Aberta', closed: 'Finalizada', cancelled: 'Cancelada' }
 
 export function StageBadge({ stage }: { stage: string }) {
   return <span className={`rounded px-2 py-0.5 text-xs ${STAGE_COLORS[stage] ?? ''}`}>{STAGE_LABELS[stage] ?? stage}</span>

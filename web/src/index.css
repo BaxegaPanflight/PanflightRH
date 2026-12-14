@@ -12,3 +12,68 @@
   .td { @apply px-3 py-2 text-sm text-slate-700 border-t border-slate-100; }
 }
 body { @apply bg-slate-50 text-slate-900; }
+
+/* ------------------------------------------------------------------
+   Modo escuro: html.dark. Traduz as cores claras usadas nas telas para
+   equivalentes escuros num lugar só. Vale só na tela: impressão
+   (fichas, certificados, crachás) continua clara.
+   ------------------------------------------------------------------ */
+@media screen {
+  html.dark { color-scheme: dark; }
+  html.dark body { background: #0b1220; color: #e2e8f0; }
+
+  /* Superfícies */
+  html.dark .bg-white, html.dark .card, html.dark .btn-secondary { background-color: #111a2e; }
+  html.dark .bg-slate-50 { background-color: #0f172a; }
+  html.dark .bg-slate-100 { background-color: #1e293b; }
+  html.dark .bg-slate-200 { background-color: #334155; }
+  html.dark .hover\:bg-slate-50:hover, html.dark .btn-secondary:hover { background-color: #1e293b; }
+  html.dark .hover\:bg-slate-100:hover { background-color: #1e293b; }
+
+  /* Bordas e divisórias */
+  html.dark .card, html.dark .border, html.dark .border-t, html.dark .border-b, html.dark .border-r, html.dark .border-l-2,
+  html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-300, html.dark .td,
+  html.dark .divide-y > :not([hidden]) ~ :not([hidden]) { border-color: #263248; }
+  html.dark .border-slate-400, html.dark .border-slate-500 { border-color: #475569; }
+  html.dark .card { box-shadow: none; }
+
+  /* Texto */
+  html.dark .text-slate-900, html.dark .text-slate-800 { color: #f1f5f9; }
+  html.dark .text-slate-700, html.dark .label, html.dark .td, html.dark .btn-secondary { color: #cbd5e1; }
+  html.dark .text-slate-600 { color: #a3b1c6; }
+  html.dark .text-slate-500, html.dark .th { color: #8a99b0; }
+  html.dark .text-slate-400, html.dark .text-slate-300 { color: #64748b; }
+  html.dark .text-blue-600, html.dark .text-blue-700 { color: #7cb3ff; }
+  html.dark .text-blue-800, html.dark .text-blue-900 { color: #bcd7ff; }
+  html.dark .text-red-600, html.dark .text-red-700 { color: #f87171; }
+  html.dark .text-red-800 { color: #fecaca; }
+  html.dark .text-green-600, html.dark .text-green-700 { color: #4ade80; }
+  html.dark .text-green-800, html.dark .text-emerald-900 { color: #bbf7d0; }
+  html.dark .text-amber-500, html.dark .text-amber-700 { color: #fbbf24; }
+  html.dark .text-amber-800, html.dark .text-amber-900 { color: #fde68a; }
+  html.dark .text-purple-800 { color: #e9d5ff; }
+  html.dark .text-orange-800 { color: #fed7aa; }
+  html.dark .hover\:text-red-600:hover { color: #f87171; }
+
+  /* Fundos de aviso e etiquetas (tons translúcidos) */
+  html.dark .bg-blue-50 { background-color: rgb(59 130 246 / 0.14); }
+  html.dark .bg-blue-100 { background-color: rgb(59 130 246 / 0.24); }
+  html.dark .bg-red-50 { background-color: rgb(239 68 68 / 0.13); }
+  html.dark .bg-red-100 { background-color: rgb(239 68 68 / 0.24); }
+  html.dark .bg-green-50 { background-color: rgb(34 197 94 / 0.12); }
+  html.dark .bg-green-100 { background-color: rgb(34 197 94 / 0.22); }
+  html.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
+  html.dark .bg-amber-100 { background-color: rgb(245 158 11 / 0.22); }
+  html.dark .bg-purple-100 { background-color: rgb(168 85 247 / 0.22); }
+  html.dark .bg-orange-100 { background-color: rgb(249 115 22 / 0.22); }
+  html.dark .border-red-200 { border-color: rgb(239 68 68 / 0.35); }
+
+  /* Campos de formulário */
+  html.dark .input, html.dark select, html.dark textarea, html.dark input:not([type=checkbox]):not([type=radio]) {
+    background-color: #0f172a; color: #e2e8f0; border-color: #334155;
+  }
+  html.dark .input::placeholder, html.dark input::placeholder, html.dark textarea::placeholder { color: #64748b; }
+
+  /* Assinatura e QR continuam sobre fundo branco para ficarem legíveis */
+  html.dark canvas, html.dark img[alt="QR code"], html.dark img[alt^="Assinatura"] { background-color: #fff; }
+}

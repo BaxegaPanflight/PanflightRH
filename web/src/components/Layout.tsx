@@ -5,6 +5,7 @@ import {
   Home, User, FolderOpen, Briefcase, GraduationCap, HardHat, BarChart3, Settings,
 } from 'lucide-react'
 import { useAuth, ROLE_LABELS, type AppRole } from '../lib/auth'
+import { ThemeButton } from '../lib/theme'
 
 type Item = { to: string; label: string; roles?: AppRole[]; end?: boolean }
 type Group = { key: string; label: string; icon: ComponentType<{ size?: number }>; items: Item[]; to?: string }
@@ -137,7 +138,7 @@ export default function Layout() {
     <div className="min-h-screen md:flex">
       <header className="flex items-center justify-between border-b bg-white px-4 py-3 md:hidden print:hidden">
         <span className="font-semibold">Panflight RH</span>
-        <button onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu">{mobileOpen ? <X /> : <Menu />}</button>
+        <span className="flex items-center gap-2"><ThemeButton compact /><button onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menu">{mobileOpen ? <X /> : <Menu />}</button></span>
       </header>
       {mobileOpen && <div className="border-b bg-white md:hidden">{nav}</div>}
 
@@ -151,12 +152,18 @@ export default function Layout() {
         </div>
         <div className="flex-1 overflow-y-auto">{collapsed ? railNav : nav}</div>
         {collapsed ? (
-          <button onClick={signOut} title="Sair" className="mx-auto mb-3 rounded p-2 text-slate-600 hover:bg-slate-100 hover:text-red-600"><LogOut size={18} /></button>
+          <div className="mb-3 flex flex-col items-center gap-1">
+          <ThemeButton compact />
+          <button onClick={signOut} title="Sair" className="rounded p-2 text-slate-600 hover:bg-slate-100 hover:text-red-600"><LogOut size={18} /></button>
+          </div>
         ) : (
           <div className="border-t p-4 text-sm">
             <div className="font-medium">{profile?.full_name}</div>
             <div className="text-slate-500">{roles.map((r) => ROLE_LABELS[r]).join(', ') || 'Sem perfil'}</div>
-            <button onClick={signOut} className="mt-2 flex items-center gap-1 text-slate-600 hover:text-red-600"><LogOut size={14} /> Sair</button>
+            <div className="mt-2 flex items-center justify-between">
+              <button onClick={signOut} className="flex items-center gap-1 text-slate-600 hover:text-red-600"><LogOut size={14} /> Sair</button>
+              <ThemeButton />
+            </div>
           </div>
         )}
       </aside>
